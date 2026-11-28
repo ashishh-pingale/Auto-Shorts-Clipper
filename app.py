@@ -1,7 +1,7 @@
 """
 AutoClipper - Professional Video Slicing & Vertical Reframing Engine
 Interface Architecture: DaVinci Resolve & Premiere Pro Studio Layout.
-Hardware Accelerated for NVIDIA GTX 1650 (4GB) & AMD Ryzen 5 5600H.
+Hardware Accelerated with NVIDIA NVENC & CUDA Support.
 Zero-footprint: Strictly 0 bytes written to C: drive.
 Developed by Ashish Pingale (https://github.com/ashishh-pingale).
 """
@@ -704,7 +704,7 @@ with gr.Blocks(title="AutoClipper PRO - Video Studio", theme=gr.themes.Default(p
         <div class="nle-system-telemetry">
             <div class="nle-telemetry-tag">
                 <span class="nle-status-bullet"></span>
-                <span>NVIDIA GTX 1650 NVENC (60 FPS)</span>
+                <span>NVIDIA NVENC Hardware (60 FPS)</span>
             </div>
             <div class="nle-telemetry-tag">
                 <span>Faster-Whisper CUDA</span>

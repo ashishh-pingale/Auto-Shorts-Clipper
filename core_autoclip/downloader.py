@@ -206,7 +206,7 @@ class MediaDownloader:
     def _ensure_target_codec(self, video_path: str, desired_codec: str) -> str:
         """
         Detects video codec. If the user requested H.264 or HEVC and the stream is AV1/VP9,
-        transcodes using hardware NVENC on NVIDIA GTX 1650 for flawless editing in DaVinci Resolve & Premiere Pro.
+        transcodes using hardware NVENC for flawless editing in DaVinci Resolve & Premiere Pro.
         """
         if desired_codec == "native":
             return video_path
@@ -230,7 +230,7 @@ class MediaDownloader:
             print(f"[Downloader] Found cached transcoded {desired_codec.upper()} video: {out_p.name}")
             return str(out_p)
 
-        print(f"[Downloader] Video stream is {current_codec.upper()}. Transcoding to {desired_codec.upper()} via NVIDIA GTX 1650 NVENC...")
+        print(f"[Downloader] Video stream is {current_codec.upper()}. Transcoding to {desired_codec.upper()} via hardware NVENC...")
 
         nvenc_encoder = "h264_nvenc" if desired_codec == "h264" else "hevc_nvenc"
         fallback_encoder = "libx264" if desired_codec == "h264" else "libx265"

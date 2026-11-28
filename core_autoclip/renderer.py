@@ -2,7 +2,7 @@
 core_autoclip.renderer
 Phase 9 / Core Compositor:
 Combines 9:16 Crop, Animated Subtitles (.ass), and Audio Loudness Normalization (-14 LUFS)
-into a final production-ready vertical Short using GTX 1650 hardware NVENC.
+into a final production-ready vertical Short using hardware NVENC.
 """
 
 import subprocess
@@ -30,7 +30,7 @@ class VideoRenderer:
         1. Aspect ratio handling (Vertical 9:16 crop OR Horizontal 16:9 widescreen)
         2. Burns in animated karaoke subtitles (if provided)
         3. Normalizes audio to YouTube Shorts -14 LUFS standard
-        4. Encodes via GTX 1650 NVENC (h264_nvenc) at 60 FPS
+        4. Encodes via hardware NVENC (h264_nvenc) at 60 FPS
         """
         # Sanitize filename for Windows NTFS (strip invalid chars like : ? * < > | " / \)
         clean_name = "".join(c for c in output_filename if c.isalnum() or c in (".", "_", "-")).strip()
@@ -130,7 +130,7 @@ class VideoRenderer:
             ]
             return cmd_list
 
-        print(f"[Renderer] Exporting short via GTX 1650 NVENC -> {out_path.name}...")
+        print(f"[Renderer] Exporting short via hardware NVENC -> {out_path.name}...")
         cmd = build_cmd(use_gpu=use_nvenc, use_audio_norm=True)
         result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=sub_working_dir)
 

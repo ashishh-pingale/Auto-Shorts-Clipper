@@ -1,7 +1,7 @@
 # ⚡ AutoClipper
 
 > **High-Performance, AI-Powered YouTube & Video to Shorts / Reels / TikTok Pipeline.**  
-> Optimized for fast, isolated execution with hardware NVENC 60fps export and smart VRAM management (runs smoothly on 4GB VRAM cards like the GTX 1650, while scaling up to RTX 3060/4080/4090).
+> Optimized for fast, isolated execution with hardware NVENC 60fps export and smart VRAM management (compatible with any NVIDIA GPU from 4GB VRAM entry-level cards up to modern RTX 30/40 series).
 
 ---
 
@@ -40,7 +40,7 @@
 | Whisper Model | VRAM Required | Recommended GPU |
 | :--- | :--- | :--- |
 | **`tiny` / `base`** | ~400 MB – 500 MB | Any Intel Iris Xe, AMD Radeon iGPU, or budget GPU |
-| **`small`** *(Default)* | ~850 MB | **NVIDIA GTX 1650 (4GB)**, GTX 1060, RTX 2050/3050 |
+| **`small`** *(Default)* | ~850 MB | NVIDIA GPUs with 4GB+ VRAM (GTX / RTX) |
 | **`medium`** | ~1.8 GB – 2.0 GB | NVIDIA RTX 3050 / 3060 (6GB) |
 | **`turbo` (large-v3)** | ~1.6 GB – 2.2 GB | NVIDIA RTX 3060, 4060, 4070 |
 | **`large-v3`** | ~3.2 GB – 3.8 GB | NVIDIA RTX 3070, 3080, 4080, 4090 (8GB+ VRAM) |
