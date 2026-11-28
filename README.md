@@ -1,41 +1,40 @@
-# ⚡ AutoClipper
+# AutoClipper
 
 > **High-Performance, AI-Powered YouTube & Video to Shorts / Reels / TikTok Pipeline.**  
 > Optimized for fast, isolated execution with hardware NVENC 60fps export and smart VRAM management (compatible with any NVIDIA GPU from 4GB VRAM entry-level cards up to modern RTX 30/40 series).
 
 ---
 
-## 🚀 Key Features
+## Key Features
 
-* **✂️ Flexible Clipping Strategies:**
-  * **🔥 AI Viral Highlights:** Uses semantic heuristics & hook scoring to extract the most engaging 30s–60s moments from podcasts, gameplays, and streams.
-  * **⏱️ Episodic Slicing by Duration:** Cuts full VODs into consecutive sequential episodes of a target length (e.g. 60s, 90s each) snapping cleanly to natural sentence/speech boundaries without cutting off words mid-sentence.
-  * **🔢 Episodic Slicing by Count:** Divides any video into an exact number of equal parts (e.g. split a 15-minute VOD into exactly 5 equal parts: Part 1/5 through Part 5/5) with seamless speech boundary snapping.
-* **🎬 Universal NLE Codec Compatibility:**
-  * Option to ingest in **Universal H.264** or **HEVC (H.265)**.
-  * Resolves the dreaded DaVinci Resolve Free / Premiere Pro AV1 "Media Offline" bug via high-speed (120+ FPS) hardware NVENC transcoding.
-* **🧠 Faster-Whisper with Turbo Mode:**
-  * Supports models from `tiny` (~400MB VRAM) to `small` (~850MB VRAM) and `turbo`/`large-v3` (~3.5GB VRAM).
+* **Flexible Clipping Strategies:**
+  * **AI Viral Highlights:** Uses semantic heuristics & hook scoring to extract the most engaging moments from podcasts, gameplays, and streams.
+  * **Episodic Slicing by Duration:** Cuts full VODs into consecutive sequential episodes of a target length (e.g. 60s, 90s each), snapping cleanly to natural sentence/speech boundaries without cutting off words mid-sentence.
+  * **Episodic Slicing by Count:** Divides any video into an exact number of equal parts (e.g. split a VOD into 5, 10, or up to 100 equal parts).
+* **Universal NLE Codec Compatibility:**
+  * Option to ingest in **H.264 (Universal NLE)**, **HEVC (H.265)**, or **Native (AV1 / VP9)**.
+  * Resolves DaVinci Resolve Free / Premiere Pro AV1 "Media Offline" errors via high-speed hardware NVENC transcoding.
+* **Faster-Whisper Transcription:**
+  * Supports models from `tiny` (~400 MB VRAM) and `small` (~850 MB VRAM) up to `turbo` (~1.6 GB VRAM) and `large-v3` (~3.5 GB VRAM).
   * Hindi & Devanagari optimization with `Nirmala UI` font and automatic orphan matra fixing (zero dotted circles).
-  * Greedy search decoding (`beam_size=1`) and hallucination suppression for 6× real-time transcription.
-* **🎮 Smart Dynamic Framing:**
-  * **Centered Character (GTA / Gaming):** Centers the in-game protagonist without needing face detection.
-  * **🎙️ Streamer Split-Screen:** Stacks facecam on top and gameplay on bottom for reactions and live streams.
-  * **Auto Face Tracking & Custom Horizontal Sliders.**
-* **📐 Multi-Aspect Ratio Export:**
+  * Greedy search decoding (`beam_size=1`) and automatic VRAM flushing after transcription.
+* **Smart Dynamic Framing:**
+  * **Centered Subject (Gaming):** Centers the in-game protagonist without needing face detection.
+  * **Split-Screen (Streamer + Game):** Stacks facecam on top and gameplay on bottom for reactions and live streams.
+  * **Auto Face Tracking & Custom Horizontal Pan Offset Slider.**
+* **Multi-Aspect Ratio Export:**
   * `9:16` (Vertical Shorts / Reels / TikTok)
-  * `4:5` (Instagram Feed & Reels — 30% wider and noticeably sharper)
-  * `3:4` (Balanced Portrait)
-  * `16:9` (Widescreen Clips)
-* **⚡ Hardware NVENC 60fps Encoding:**
-  * Real-time GPU export at 16 Mbps bitrate with Lanczos resampling and gaming unsharp filters.
-  * Renders a 60s short in just **15 to 30 seconds**.
-* **⚡ One-Click Batch Rendering:** Render all detected clips or parts in sequence automatically.
-* **💾 Zero C-Drive Bloat:** All virtual environments, Hugging Face models, temporary caches, and renders stay 100% isolated inside this folder.
+  * `4:5` (Instagram Feed & Reels — wider framing with higher pixel sharpness)
+  * `3:4` (Standard Portrait)
+  * `16:9` (Original Landscape / Widescreen)
+* **Hardware NVENC 60fps Encoding:**
+  * Real-time GPU export with Lanczos resampling, loudness normalization (-14 LUFS), and automatic CPU (`libx264`) fallback if NVENC is unavailable.
+* **One-Click Batch Rendering:** Render all detected clips or episodic parts in sequence automatically.
+* **Zero C-Drive Bloat:** All virtual environments, Hugging Face models, temporary caches, and renders stay 100% isolated inside the project directory.
 
 ---
 
-## 🛠️ GPU VRAM & Hardware Guide
+## GPU VRAM & Hardware Guide
 
 | Whisper Model | VRAM Required | Recommended GPU |
 | :--- | :--- | :--- |
@@ -47,7 +46,7 @@
 
 ---
 
-## 📥 Quick Start (Windows)
+## Quick Start (Windows)
 
 1. **Clone the repository:**
    ```bash
@@ -65,7 +64,41 @@
 
 ---
 
-## 📂 Project Architecture
+## How to Use AutoClipper
+
+### Step 1: Load Source Media & Encoding Presets
+1. In the **Source Media & Project Ingestion** panel on the left, paste a **YouTube URL** or enter a **local `.mp4` file path**.
+   * *Tip:* If you already downloaded a video previously, select it directly from **Project Media Pool (Cached in temp/)** to skip re-downloading.
+2. Select your **Resolution** (`1440p 2K` is recommended for crisp vertical crops).
+3. Select your **Video Codec**:
+   * Choose **`H.264 (Universal NLE)`** if you plan to edit clips in **DaVinci Resolve Free** or **Adobe Premiere Pro** (automatically transcodes YouTube AV1/VP9 streams via NVENC so they never show "Media Offline").
+   * Choose **`Native (AV1 / VP9)`** for the fastest download with no transcoding.
+4. Pick a **Speech Recognition Model** matching your GPU VRAM (`small` is the fast default for 4GB+ GPUs).
+
+### Step 2: Configure Slicing Strategy & Analyze
+1. In **Slicing Strategy & Detection**, choose how you want the video cut:
+   * **AI Viral Highlights:** Automatically detects and scores the best hooks and engaging moments.
+   * **Episodic Series (Fixed Duration per Part):** Slices the full video sequentially into parts of your chosen length (`30s` to `180s`), snapping cleanly to natural speech boundaries.
+   * **Episodic Series (Fixed Number of Parts):** Splits the entire video evenly into `2` to `100` sequential parts.
+2. Set **Duration per Part** or **Total Number of Parts** accordingly.
+3. Click **Analyze Media & Detect Clips**.
+   * AutoClipper downloads/verifies the media, extracts 16kHz mono audio, transcribes with `faster-whisper` (then immediately flushes VRAM), and populates the **Timeline Clips Pool & Candidate Breakdown** table on the right.
+
+### Step 3: Reframe, Style Subtitles & Export
+1. In **Effect Controls: Reframing & Subtitle Studio**:
+   * **Aspect Ratio:** Pick `Vertical 9:16` for Shorts/Reels/TikTok, `Portrait 4:5` or `3:4` for wider Instagram posts, or `Horizontal 16:9` to keep widescreen.
+   * **Framing Mode:** Pick `Centered Subject (Gaming)` for gameplay, `Split-Screen (Streamer + Game)` for facecam + gameplay, `Auto Face Tracking` for podcasts/talking heads, or `Custom Offset` with the **Horizontal Pan Adjustment** slider (`0%` Left to `100%` Right).
+   * **Subtitle Typography & Caption Style:** Choose a font (`Poppins`, `Nirmala UI` for native Hindi/Devanagari + English, `Segoe UI`, `Impact`, or `Arial Black`) and highlight color (`Electric Yellow`, `Neon Green`, or `Clean White`).
+2. Select a clip number in **Active Target Clip # to Export** and click **Render Selected Clip (NVENC)**—or click **Batch Render All Clips** to render every detected clip automatically.
+
+### Step 4: Preview & Collect Output Files
+* View the finished 60fps render immediately in the **Program Monitor: Rendered Output (NVENC 60 FPS)** tab on the right.
+* All exported `.mp4` shorts and clips are saved in the **`outputs/`** folder inside the project directory.
+* To terminate all background processes cleanly at any time, run **`stop_all.bat`**.
+
+---
+
+## Project Architecture
 
 ```text
 Auto-Shorts-Clipper/
@@ -80,15 +113,15 @@ Auto-Shorts-Clipper/
 │   ├── transcriber.py         # Faster-Whisper CUDA engine with live streaming logs
 │   ├── highlight_detector.py  # Viral hook heuristics & Episodic Series Slicer
 │   ├── clip_extractor.py      # Stream copy lossless slicing
-│   ├── smart_cropper.py       # Centered GTA character & Facecam Split-Screen
-│   ├── subtitle_generator.py  # Animated karaoke ASS captions (Nirmala UI)
+│   ├── smart_cropper.py       # Centered character, Face Tracking & Facecam Split-Screen
+│   ├── subtitle_generator.py  # Animated karaoke ASS captions (Poppins / Nirmala UI)
 │   └── renderer.py            # Hardware NVENC 60fps render engine
-├── app.py                     # AutoClipper Modern Gradio Web Dashboard
-└── README.md                  # Comprehensive documentation
+├── app.py                     # AutoClipper NLE Studio Web Dashboard
+└── README.md                  # Documentation & usage guide
 ```
 
 ---
 
-## 👨‍💻 Author & Credits
+## Author & Credits
 
-Developed with ❤️ by **[Ashish Pingale](https://github.com/ashishh-pingale)**.
+Developed by **[Ashish Pingale](https://github.com/ashishh-pingale)**.
