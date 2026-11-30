@@ -1,11 +1,19 @@
 @echo off
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
-title Auto Shorts Clipper - Step 1: Installation and Setup
+title AutoClipper - One-Click Installer
+
 echo =====================================================================
-echo    Auto Shorts Clipper - Step 1: Automated Installation Setup
+echo    AutoClipper - All-in-One Environment and Dependency Installer
 echo =====================================================================
 echo.
+
+:: Keep all temp files and pip cache inside the project folder
+if not exist "%~dp0temp\pip_cache" mkdir "%~dp0temp\pip_cache"
+set "TEMP=%~dp0temp"
+set "TMP=%~dp0temp"
+set "TMPDIR=%~dp0temp"
+set "PIP_CACHE_DIR=%~dp0temp\pip_cache"
 
 echo [1/5] Detecting compatible Python installation...
 set "PY_CMD="
@@ -19,6 +27,12 @@ if !errorlevel! equ 0 (
 py -3.10 --version >nul 2>&1
 if !errorlevel! equ 0 (
     set "PY_CMD=py -3.10"
+    goto :PYTHON_FOUND
+)
+
+py -3.12 --version >nul 2>&1
+if !errorlevel! equ 0 (
+    set "PY_CMD=py -3.12"
     goto :PYTHON_FOUND
 )
 
@@ -60,55 +74,77 @@ if not exist .venv\Scripts\python.exe (
 ) else (
     echo [OK] Virtual environment already exists (.venv).
 )
-echo.
-
-echo [3/5] Installing core dependencies from requirements.txt...
 .venv\Scripts\python.exe -m pip install --upgrade pip
-.venv\Scripts\pip.exe install -r requirements.txt
-if !errorlevel! neq 0 (
-    echo [WARNING] Some dependencies had issues. Retrying essentials...
-    .venv\Scripts\pip.exe install faster-whisper yt-dlp opencv-python gradio torch
-)
 echo.
 
-echo [4/5] Checking for NVIDIA GPU acceleration...
+echo [3/5] Checking GPU and installing PyTorch + CUDA libraries...
 nvidia-smi >nul 2>&1
 if !errorlevel! equ 0 (
     echo [NVIDIA GPU DETECTED]
     nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
     echo.
-    echo Installing official NVIDIA CUDA 12 and cuDNN acceleration libraries...
+    echo Installing CUDA-enabled PyTorch and NVIDIA cuBLAS/cuDNN libraries...
+    .venv\Scripts\pip.exe install torch --index-url https://download.pytorch.org/whl/cu124
     .venv\Scripts\pip.exe install nvidia-cublas-cu12 nvidia-cudnn-cu12
-    echo [OK] CUDA 12 acceleration libraries installed in .venv.
+    echo [OK] GPU acceleration libraries installed in .venv.
 ) else (
-    echo [INFO] No NVIDIA GPU detected or driver not found. Running in CPU mode.
+    echo [INFO] No NVIDIA GPU detected. Installing standard CPU PyTorch...
+    .venv\Scripts\pip.exe install torch
 )
 echo.
 
-echo [5/5] Checking FFmpeg installation...
+echo [4/5] Installing core packages from requirements.txt...
+.venv\Scripts\pip.exe install -r requirements.txt
+if !errorlevel! neq 0 (
+    echo [WARNING] Some packages reported warnings. Verifying essential packages...
+    .venv\Scripts\pip.exe install faster-whisper yt-dlp opencv-python gradio requests
+)
+echo [OK] Python packages installed.
+echo.
+
+echo [5/5] Checking and installing portable FFmpeg (if missing)...
+set "FFMPEG_FOUND="
+
 where ffmpeg >nul 2>&1
 if !errorlevel! equ 0 (
-    echo [OK] FFmpeg found in system PATH.
-) else (
-    set "LOCAL_FFMPEG="
-    for /d %%D in (ffmpeg* tools\ffmpeg*) do (
-        if exist "%%D\bin\ffmpeg.exe" set "LOCAL_FFMPEG=%%D\bin\ffmpeg.exe"
-        if exist "%%D\ffmpeg.exe" set "LOCAL_FFMPEG=%%D\ffmpeg.exe"
-    )
-    if defined LOCAL_FFMPEG (
-        echo [OK] Portable FFmpeg detected at: !LOCAL_FFMPEG!
-    ) else (
-        echo [WARNING] FFmpeg was not detected in system PATH or local folder.
-        echo Please ensure FFmpeg is installed or download from:
-        echo https://www.gyan.dev/ffmpeg/builds/
+    set "FFMPEG_FOUND=system_path"
+    goto :FFMPEG_READY
+)
+
+if exist "tools\ffmpeg\bin\ffmpeg.exe" (
+    set "FFMPEG_FOUND=tools\ffmpeg\bin\ffmpeg.exe"
+    goto :FFMPEG_READY
+)
+
+for /d %%D in (ffmpeg* tools\ffmpeg*) do (
+    if exist "%%D\bin\ffmpeg.exe" set "FFMPEG_FOUND=%%D\bin\ffmpeg.exe"
+    if exist "%%D\ffmpeg.exe" set "FFMPEG_FOUND=%%D\ffmpeg.exe"
+    for /d %%N in ("%%D\ffmpeg*") do (
+        if exist "%%N\bin\ffmpeg.exe" set "FFMPEG_FOUND=%%N\bin\ffmpeg.exe"
     )
 )
 
+:FFMPEG_READY
+if defined FFMPEG_FOUND (
+    echo [OK] FFmpeg detected: !FFMPEG_FOUND!
+    goto :SETUP_DONE
+)
+
+echo FFmpeg not found. Downloading portable FFmpeg release (~90 MB)...
+if not exist "tools\ffmpeg" mkdir "tools\ffmpeg"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $zip = 'temp\ffmpeg_release.zip'; Invoke-WebRequest -Uri 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip' -OutFile $zip -UseBasicParsing; Expand-Archive -Path $zip -DestinationPath 'temp\ffmpeg_extract' -Force; $binDir = Get-ChildItem -Path 'temp\ffmpeg_extract' -Recurse -Filter 'ffmpeg.exe' | Select-Object -First 1 -ExpandProperty DirectoryName; if ($binDir) { New-Item -ItemType Directory -Path 'tools\ffmpeg\bin' -Force | Out-Null; Copy-Item -Path (Join-Path $binDir '*.exe') -Destination 'tools\ffmpeg\bin\' -Force; Write-Host '[OK] Portable FFmpeg installed to tools\ffmpeg\bin\'; } else { exit 1 }; Remove-Item -Path $zip, 'temp\ffmpeg_extract' -Recurse -Force -ErrorAction SilentlyContinue; } catch { Write-Host '[ERROR] FFmpeg auto-download failed:' $_.Exception.Message; exit 1 }"
+if !errorlevel! neq 0 (
+    echo [WARNING] Automatic FFmpeg download failed.
+    echo Please download FFmpeg manually from https://www.gyan.dev/ffmpeg/builds/
+    echo and place ffmpeg.exe and ffprobe.exe inside: tools\ffmpeg\bin\
+)
+
+:SETUP_DONE
 echo.
 echo =====================================================================
-echo    STEP 1 COMPLETE: Setup finished successfully!
-echo    You can now run '2_test_gpu_nvenc.bat' to verify hardware,
-echo    or launch the dashboard directly with '3_run_app.bat'.
+echo    SETUP COMPLETE!
+echo    - Run '2_test_gpu_nvenc.bat' to verify GPU NVENC hardware encoding
+echo    - Run '3_run_app.bat' (or 'run.bat') to launch AutoClipper
 echo =====================================================================
 echo.
 pause

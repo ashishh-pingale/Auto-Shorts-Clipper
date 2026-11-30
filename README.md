@@ -55,7 +55,7 @@
    ```
 2. **Run Step 1 (One-Click Setup):**
    * Double-click **`1_install_setup.bat`**  
-     *(Automatically detects Python, creates `.venv`, installs `requirements.txt`, and configures NVIDIA CUDA 12 / cuDNN acceleration).*
+     *(Automatically detects Python, creates an isolated `.venv`, installs CUDA-enabled PyTorch & `requirements.txt`, configures NVIDIA cuBLAS/cuDNN acceleration, and downloads portable FFmpeg if not already installed).*
 3. **Run Step 2 (Optional Diagnostic):**
    * Double-click **`2_test_gpu_nvenc.bat`** to confirm your GPU and hardware NVENC 60fps encoding are operational.
 4. **Run Step 3 (Launch the Dashboard):**
