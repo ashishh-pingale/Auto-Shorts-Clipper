@@ -1,6 +1,7 @@
 @echo off
 setlocal enabledelayedexpansion
-cd /d "%~dp0"
+cd /d "%~dp0.."
+set "ROOT_DIR=%CD%"
 title AutoClipper - One-Click Installer
 
 echo =====================================================================
@@ -9,11 +10,11 @@ echo =====================================================================
 echo.
 
 :: Keep all temp files and pip cache inside the project folder
-if not exist "%~dp0temp\pip_cache" mkdir "%~dp0temp\pip_cache"
-set "TEMP=%~dp0temp"
-set "TMP=%~dp0temp"
-set "TMPDIR=%~dp0temp"
-set "PIP_CACHE_DIR=%~dp0temp\pip_cache"
+if not exist "%ROOT_DIR%\temp\pip_cache" mkdir "%ROOT_DIR%\temp\pip_cache"
+set "TEMP=%ROOT_DIR%\temp"
+set "TMP=%ROOT_DIR%\temp"
+set "TMPDIR=%ROOT_DIR%\temp"
+set "PIP_CACHE_DIR=%ROOT_DIR%\temp\pip_cache"
 
 echo [1/5] Detecting compatible Python installation...
 set "PY_CMD="
@@ -143,8 +144,8 @@ if !errorlevel! neq 0 (
 echo.
 echo =====================================================================
 echo    SETUP COMPLETE!
-echo    - Run '2_test_gpu_nvenc.bat' to verify GPU NVENC hardware encoding
-echo    - Run '3_run_app.bat' (or 'run.bat') to launch AutoClipper
+echo    - Run 'scripts\2_test_gpu_nvenc.bat' to verify GPU NVENC hardware encoding
+echo    - Run 'scripts\3_run_app.bat' (or 'scripts\run.bat') to launch AutoClipper
 echo =====================================================================
 echo.
 pause

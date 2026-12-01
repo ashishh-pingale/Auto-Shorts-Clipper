@@ -1,14 +1,14 @@
 @echo off
-cd /d "%~dp0"
-title Auto Shorts Clipper - Step 2: GPU and NVENC Verification
+cd /d "%~dp0.."
+title AutoClipper - Step 2: GPU and NVENC Verification
 echo =====================================================================
-echo    Auto Shorts Clipper - Step 2: Hardware Diagnostic Test
+echo    AutoClipper - Step 2: Hardware Diagnostic Test
 echo =====================================================================
 echo.
 
 if not exist .venv\Scripts\python.exe (
     echo [ERROR] Virtual environment not found!
-    echo Please run '1_install_setup.bat' first.
+    echo Please run 'scripts\1_install_setup.bat' first.
     echo.
     pause
     exit /b 1
@@ -20,7 +20,7 @@ echo.
 
 echo.
 echo =====================================================================
-echo    Verification complete! If NVENC is confirmed, run '3_run_app.bat'.
+echo    Verification complete! Run 'scripts\3_run_app.bat' to launch.
 echo =====================================================================
 echo.
 pause

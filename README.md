@@ -54,12 +54,12 @@
    cd Auto-Shorts-Clipper
    ```
 2. **Run Step 1 (One-Click Setup):**
-   * Double-click **`1_install_setup.bat`**  
+   * Double-click **`scripts\1_install_setup.bat`**  
      *(Automatically detects Python, creates an isolated `.venv`, installs CUDA-enabled PyTorch & `requirements.txt`, configures NVIDIA cuBLAS/cuDNN acceleration, and downloads portable FFmpeg if not already installed).*
 3. **Run Step 2 (Optional Diagnostic):**
-   * Double-click **`2_test_gpu_nvenc.bat`** to confirm your GPU and hardware NVENC 60fps encoding are operational.
+   * Double-click **`scripts\2_test_gpu_nvenc.bat`** to confirm your GPU and hardware NVENC 60fps encoding are operational.
 4. **Run Step 3 (Launch the Dashboard):**
-   * Double-click **`3_run_app.bat`** (or **`run.bat`**)
+   * Double-click **`scripts\3_run_app.bat`** (or **`scripts\run.bat`**)
    * Open your browser at `http://127.0.0.1:7860`
 
 ---
@@ -94,7 +94,7 @@
 ### Step 4: Preview & Collect Output Files
 * View the finished 60fps render immediately in the **Program Monitor: Rendered Output (NVENC 60 FPS)** tab on the right.
 * All exported `.mp4` shorts and clips are saved in the **`outputs/`** folder inside the project directory.
-* To terminate all background processes cleanly at any time, run **`stop_all.bat`**.
+* To terminate all background processes cleanly at any time, run **`scripts\stop_all.bat`**.
 
 ---
 
@@ -102,12 +102,12 @@
 
 ```text
 Auto-Shorts-Clipper/
-├── 1_install_setup.bat        # Step 1: Automated environment & CUDA setup
-├── 2_test_gpu_nvenc.bat       # Step 2: GPU diagnostic test
-├── 3_run_app.bat              # Step 3: Launch Web UI dashboard
-├── requirements.txt           # Declared project dependencies
-├── run.bat                    # Direct launch script
-├── stop_all.bat               # Clean task & process killer
+├── scripts/
+│   ├── 1_install_setup.bat    # Step 1: All-in-one Python, CUDA & FFmpeg installer
+│   ├── 2_test_gpu_nvenc.bat   # Step 2: GPU diagnostic test
+│   ├── 3_run_app.bat          # Step 3: Launch Web UI dashboard
+│   ├── run.bat                # Direct launch script
+│   └── stop_all.bat           # Clean task & process killer
 ├── core_autoclip/
 │   ├── downloader.py          # yt-dlp 1440p/2K/4K ingestion, codec checking & NVENC transcode
 │   ├── transcriber.py         # Faster-Whisper CUDA engine with live streaming logs
@@ -116,6 +116,7 @@ Auto-Shorts-Clipper/
 │   ├── smart_cropper.py       # Centered character, Face Tracking & Facecam Split-Screen
 │   ├── subtitle_generator.py  # Animated karaoke ASS captions (Poppins / Nirmala UI)
 │   └── renderer.py            # Hardware NVENC 60fps render engine
+├── requirements.txt           # Declared project dependencies
 ├── app.py                     # AutoClipper NLE Studio Web Dashboard
 └── README.md                  # Documentation & usage guide
 ```

@@ -1,5 +1,6 @@
 @echo off
-cd /d "%~dp0"
+cd /d "%~dp0.."
+set "ROOT_DIR=%CD%"
 title AutoClipper Dashboard
 echo ========================================================
 echo Launching AutoClipper Web Dashboard
@@ -12,15 +13,15 @@ if exist "%LOCALAPPDATA%\Temp\gradio" (
     rd /s /q "%LOCALAPPDATA%\Temp\gradio" 2>nul
 )
 
-:: Lock ALL temporary and staging directories 100% to D: drive
-set "TEMP=%~dp0temp"
-set "TMP=%~dp0temp"
-set "TMPDIR=%~dp0temp"
-set "GRADIO_TEMP_DIR=%~dp0temp\gradio"
-set "HF_HOME=%~dp0cache\huggingface"
-set "TORCH_HOME=%~dp0cache\torch"
+:: Lock ALL temporary and staging directories 100% to project directory
+set "TEMP=%ROOT_DIR%\temp"
+set "TMP=%ROOT_DIR%\temp"
+set "TMPDIR=%ROOT_DIR%\temp"
+set "GRADIO_TEMP_DIR=%ROOT_DIR%\temp\gradio"
+set "HF_HOME=%ROOT_DIR%\cache\huggingface"
+set "TORCH_HOME=%ROOT_DIR%\cache\torch"
 
-if not exist "%~dp0temp\gradio" mkdir "%~dp0temp\gradio"
+if not exist "%ROOT_DIR%\temp\gradio" mkdir "%ROOT_DIR%\temp\gradio"
 
 echo Temp and Cache Location: %TEMP%
 echo.
