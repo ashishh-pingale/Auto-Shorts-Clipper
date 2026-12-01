@@ -183,7 +183,7 @@ class AudioTranscriber:
             self.model = None
             gc.collect()
             try:
-                import torch
+                import torch  # type: ignore
                 if torch.cuda.is_available():
                     torch.cuda.empty_cache()
             except Exception:

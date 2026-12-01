@@ -61,6 +61,48 @@ extractor = ClipExtractor(output_dir=PROJECT_ROOT / "temp" / "clips")
 cropper = SmartCropper()
 renderer = VideoRenderer(output_dir=PROJECT_ROOT / "outputs")
 
+def get_local_version() -> str:
+    """Reads the current app version from version.txt."""
+    v_file = PROJECT_ROOT / "version.txt"
+    if v_file.is_file():
+        return v_file.read_text(encoding="utf-8").strip()
+    return "2.0.0"
+
+APP_VERSION = get_local_version()
+REMOTE_VERSION_URL = "https://raw.githubusercontent.com/ashishh-pingale/Auto-Shorts-Clipper/main/version.txt"
+REPO_URL = "https://github.com/ashishh-pingale/Auto-Shorts-Clipper"
+
+def _parse_version(v: str):
+    """Parses a semantic version string like '2.1.0' into a comparable tuple."""
+    parts = []
+    for p in v.lstrip("vV").split("."):
+        digits = "".join(c for c in p if c.isdigit())
+        parts.append(int(digits) if digits else 0)
+    return tuple(parts)
+
+def check_for_updates():
+    """Non-blocking startup check against GitHub version.txt."""
+    try:
+        import requests
+        resp = requests.get(REMOTE_VERSION_URL, timeout=2.5)
+        if resp.status_code == 200:
+            remote_ver = resp.text.strip()
+            if remote_ver and _parse_version(remote_ver) > _parse_version(APP_VERSION):
+                print(f"[AutoClipper] Update available: v{remote_ver} (current: v{APP_VERSION})")
+                banner_html = f"""
+                <div class="nle-update-banner">
+                    <div class="nle-update-text">
+                        <span class="nle-update-badge">UPDATE AVAILABLE</span>
+                        <span><strong>AutoClipper v{remote_ver}</strong> is available (you are on v{APP_VERSION}). Run <code>scripts\\update.bat</code> or pull from GitHub to update.</span>
+                    </div>
+                    <a href="{REPO_URL}" target="_blank" rel="noopener noreferrer" class="nle-update-link">View on GitHub</a>
+                </div>
+                """
+                return gr.update(value=banner_html, visible=True)
+    except Exception:
+        pass
+    return gr.update(visible=False)
+
 def get_recent_temp_videos():
     """Lists already downloaded mp4 videos in temp/ folder."""
     temp_dir = PROJECT_ROOT / "temp"
@@ -676,11 +718,64 @@ textarea[readonly] {
     font-size: 0.74rem;
     color: var(--nle-text-muted);
 }
+
+/* Update Notification Banner */
+.nle-update-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: #172033;
+    border: 1px solid #2b4470;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.nle-update-text {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.80rem;
+    color: #dbeafe;
+}
+.nle-update-text code {
+    background: #0e1420;
+    border: 1px solid var(--nle-border);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 0.76rem;
+    color: #93c5fd;
+}
+.nle-update-badge {
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+}
+.nle-update-link {
+    background: #202630;
+    border: 1px solid var(--nle-border);
+    color: #93c5fd;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 4px;
+    transition: background-color 0.15s ease;
+}
+.nle-update-link:hover {
+    background: #2c333f;
+    color: #ffffff;
+}
 """
 
 with gr.Blocks(title="AutoClipper PRO - Video Studio", theme=gr.themes.Default(primary_hue="slate", neutral_hue="slate", spacing_size="sm", radius_size="sm"), css=custom_css) as demo:
     # NLE App Header Bar
-    gr.HTML("""
+    gr.HTML(f"""
     <div class="nle-app-bar">
         <div class="nle-brand-section">
             <div class="nle-logo-icon">
@@ -691,7 +786,7 @@ with gr.Blocks(title="AutoClipper PRO - Video Studio", theme=gr.themes.Default(p
             </div>
             <div>
                 <span class="nle-brand-title">AutoClipper</span>
-                <span class="nle-version-tag">PRO v2.0</span>
+                <span class="nle-version-tag">PRO v{APP_VERSION}</span>
             </div>
             <div class="nle-workspace-indicator">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -718,6 +813,8 @@ with gr.Blocks(title="AutoClipper PRO - Video Studio", theme=gr.themes.Default(p
         </div>
     </div>
     """)
+
+    update_banner = gr.HTML(visible=False)
 
     # Main Full-Screen Grid Split (Left: Inspector & Pipeline / Right: Program Monitor & Timeline)
     with gr.Row(equal_height=False):
@@ -1017,6 +1114,12 @@ with gr.Blocks(title="AutoClipper PRO - Video Studio", theme=gr.themes.Default(p
         fn=batch_render_all_clips,
         inputs=[style_dropdown, framing_dropdown, manual_offset_slider, aspect_dropdown, font_dropdown],
         outputs=[rendered_video_preview, export_status]
+    )
+
+    demo.load(
+        fn=check_for_updates,
+        inputs=None,
+        outputs=[update_banner]
     )
 
 if __name__ == "__main__":

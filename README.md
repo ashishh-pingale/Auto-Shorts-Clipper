@@ -63,6 +63,8 @@
 4. **Run Step 3 (Launch the Dashboard):**
    * Double-click **`scripts\3_run_app.bat`** (or **`scripts\run.bat`**)
    * Open your browser at `http://127.0.0.1:7860`
+5. **Updating to a New Version:**
+   * When AutoClipper notifies you of a new version in the UI, double-click **`scripts\update.bat`** to pull the latest code and update dependencies without touching your `.venv`, cached models, or `outputs/`.
 
 ---
 
@@ -109,7 +111,9 @@ Auto-Shorts-Clipper/
 │   ├── 2_test_gpu_nvenc.bat   # Step 2: GPU diagnostic test
 │   ├── 3_run_app.bat          # Step 3: Launch Web UI dashboard
 │   ├── run.bat                # Direct launch script
+│   ├── update.bat             # One-click Git & dependency updater
 │   └── stop_all.bat           # Clean task & process killer
+├── version.txt                # Current AutoClipper release version
 ├── core_autoclip/
 │   ├── downloader.py          # yt-dlp 1440p/2K/4K ingestion, codec checking & NVENC transcode
 │   ├── transcriber.py         # Faster-Whisper CUDA engine with live streaming logs
