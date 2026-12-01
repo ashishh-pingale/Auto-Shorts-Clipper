@@ -15,10 +15,12 @@ outputs/
 
 # Portable Binaries & Archives (Avoid GitHub 100MB limit)
 ffmpeg*/
+tools/
 *.exe
 *.dll
 *.zip
 *.7z
 
-# Environment variables
+# Diagnostics & Environment variables
+env_report.txt
 .env
