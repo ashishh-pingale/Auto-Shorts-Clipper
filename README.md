@@ -44,6 +44,8 @@
 | **`turbo` (large-v3)** | ~1.6 GB – 2.2 GB | NVIDIA RTX 3060, 4060, 4070 |
 | **`large-v3`** | ~3.2 GB – 3.8 GB | NVIDIA RTX 3070, 3080, 4080, 4090 (8GB+ VRAM) |
 
+> **Note:** No manual model download is required. The first time you select any Whisper model, AutoClipper automatically downloads it into the local `cache/` folder and reuses it on future runs. If a selected model exceeds your GPU's available VRAM, it automatically falls back to CPU (`int8`) mode.
+
 ---
 
 ## Quick Start (Windows)
@@ -73,7 +75,7 @@
 3. Select your **Video Codec**:
    * Choose **`H.264 (Universal NLE)`** if you plan to edit clips in **DaVinci Resolve Free** or **Adobe Premiere Pro** (automatically transcodes YouTube AV1/VP9 streams via NVENC so they never show "Media Offline").
    * Choose **`Native (AV1 / VP9)`** for the fastest download with no transcoding.
-4. Pick a **Speech Recognition Model** matching your GPU VRAM (`small` is the fast default for 4GB+ GPUs).
+4. Pick a **Speech Recognition Model** matching your GPU VRAM (`small` is the fast default for 4GB+ GPUs). Any newly selected model is downloaded automatically on first use and cached locally in `cache/`.
 
 ### Step 2: Configure Slicing Strategy & Analyze
 1. In **Slicing Strategy & Detection**, choose how you want the video cut:
